@@ -120,6 +120,11 @@
                 }
             }
         }
+        .search-filter-sort{
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
     </style>
 </head>
 
@@ -138,25 +143,25 @@
             <div class="card" style="width: 18rem;">
                 <div class="card-body">
                     <h4 class="card-title">Nombre de reference</h4>
-                    <p class="card-text">This card has a translucent background with a backdrop blur effect.</p>
+                    <p class="card-text1" id="card-text1"></p>
                 </div>
             </div>
             <div class="card card-translucent" style="width: 18rem;">
                 <div class="card-body">
                     <h4 class="card-title">Quantité globale</h4>
-                    <p class="card-text">This card has a translucent background with a backdrop blur effect.</p>
+                    <p class="card-text2" id="card-text2"></p>
                 </div>
             </div>
             <div class="card card-translucent" style="width: 18rem;">
                 <div class="card-body">
                     <h4 class="card-title">Valeur totale</h4>
-                    <p class="card-text">This card has a translucent background with a backdrop blur effect.</p>
+                    <p class="card-text3" id="card-text3"></p>
                 </div>
             </div>
             <div class="card card-translucent" style="width: 18rem;">
                 <div class="card-body">
                     <h4 class="card-title">Meteo</h4>
-                    <p class="card-text">This card has a translucent background with a backdrop blur effect.</p>
+                    <p class="card-text4"></p>
                     <button class="btn-solid theme-primary" type="button" data-bs-toggle="drawer"
                         data-bs-target="#drawerWithBothOptions" aria-controls="drawerWithBothOptions">See more
                         Detail</button>
@@ -223,22 +228,41 @@
             </div>
         </div>
         <div class="search-and-display">
-            <div>
-                <label class="form-label" for="editableLanguage">Plants</label>
-                <input class="form-control combobox-input" id="editableLanguage" placeholder="Choose a plant"
-                    type="text" />
-            </div>
-            <div class="affichageCard" id="affichageCard">
-                <div class="card" style="width: 18rem;">
-                    <div class="card-body">
-                        <img src="..." class="card-img" alt="...">
-                        <h5 class="mt-2 mb-0">Image within the body</h5>
-                        <p class="card-text fg-2">Some quick example text to build on the card title and make up the
-                            bulk of
-                            the card’s content.</p>
-                        <small class="fg-3">Last updated 3 mins ago</small>
+            <div class="search-filter-sort">
+                <div class="search">
+                    <label class="form-label" for="editableLanguage">Plants</label>
+                    <input class="form-control combobox-input" id="editableLanguage" placeholder="Search by name..."
+                        type="text" />
+                </div>
+                <div class="filter">
+                    <div class="form-field">
+                        <label for="filtering-plants" class="form-label">Choose a category</label>
+                        <select class="form-control" id="filtering-plants">
+                            <option value="everything">All Plants</option>
+                            <option value="Aromatique">Aromatique</option>
+                            <option value="Plante d'intérieur">Plante d'intérieur</option>
+                            <option value="Arbre fruitier">Arbre fruitier</option>
+                            <option value="Succulente">Succulente</option>
+                            <option value="Plante ornementale">Plante ornementale</option>
+                        </select>
                     </div>
                 </div>
+                <div class="sort">
+                    <div class="form-field">
+                        <label for="sorting" class="form-label">Choose sort</label>
+                        <select class="form-control" id="sorting-bar">
+                            <option value="everything">Unsorted</option>
+                            <option value="Alphabet A-Z">Alphabet A-Z </option>
+                            <option value="Alphabet Z-A">Alphabet Z-A </option>
+                            <option value="Price croissant">Price croissant</option>
+                            <option value="Price décroissant">Price décroissant</option>
+                            <option value="Quantité en stock">Quantité en stock</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="affichageCard" id="affichageCard">
+
             </div>
         </div>
     </div>
@@ -246,7 +270,7 @@
     <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
         crossorigin="anonymous"></script>
-        <script type="module" src="script.js"></script>
+    <script type="module" src="script.js"></script>
 </body>
 
 </html>
