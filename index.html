@@ -59,7 +59,28 @@
 
         .dashboard {
             display: grid;
-            grid-template-columns: repeat(4, minmax(300px, 1fr));
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            grid-template-areas:
+                "nombre quantite valeur"
+                "meteo meteo meteo"
+                "meteo meteo meteo";
+        }
+
+        .nombre {
+            grid-area: nombre;
+        }
+
+        .quantite {
+            grid-area: quantite;
+        }
+
+        .valeur {
+            grid-area: valeur;
+        }
+
+        .meteo {
+            grid-area: meteo;
         }
 
         .dashboard .card {
@@ -120,7 +141,8 @@
                 }
             }
         }
-        .search-filter-sort{
+
+        .search-filter-sort {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 20px;
@@ -134,96 +156,84 @@
         <h2>FloraDesk</h2>
         <a href="#dashboard"> Dashboard </a>
         <a href="#search-and-display"> Plants </a>
-        <a href="#add-plant"> Add a new Plant </a>
+        <button class="btn-solid theme-primary" type="button" data-bs-toggle="drawer" data-bs-target="#drawerExample"
+            aria-controls="drawerExample">
+            Add a plant
+        </button>
+
+        <dialog class="drawer drawer-start" id="drawerExample" aria-labelledby="drawerExampleLabel">
+            <div class="drawer-header">
+                <h5 class="drawer-title" id="drawerExampleLabel">Adding a plant</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
+            </div>
+            <div class="drawer-body">
+                <form class="drawer-body" id="form">
+                    <div class="form-field">
+                        <label for="exampleFormControlInput1" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="exampleFormControlInput1" name="plantName">
+                    </div>
+                    <div class="form-field">
+                        <label for="exampleFormControlInput2" class="form-label">Scientific Name</label>
+                        <input type="text" class="form-control" id="exampleFormControlInput2" name="scientific">
+                    </div>
+                    <div class="form-field">
+                        <label for="exampleFormControlInput3" class="form-label">Category</label>
+                        <input type="text" class="form-control" id="exampleFormControlInput3" name="category">
+                    </div>
+                    <div class="form-field">
+                        <label for="exampleFormControlInput4" class="form-label">Exposition</label>
+                        <input type="text" class="form-control" id="exampleFormControlInput4"
+                            name="exposition">
+                    </div>
+                    <div class="form-field">
+                        <label for="exampleFormControlInput5" class="form-label">Watering</label>
+                        <input type="text" class="form-control" id="exampleFormControlInput5" name="watering">
+                    </div>
+                    <div class="form-field">
+                        <label for="exampleFormControlInput6" class="form-label">Quantity</label>
+                        <input type="text" class="form-control" id="exampleFormControlInput6" name="quantity">
+                    </div>
+                    <div class="form-field">
+                        <label for="exampleFormControlInput7" class="form-label">Price</label>
+                        <input type="text" class="form-control" id="exampleFormControlInput7" name="price">
+                    </div>
+                    <div class="form-field">
+                        <label for="exampleFormControlInput8" class="form-label">Image</label>
+                        <input type="text" class="form-control" id="exampleFormControlInput8" name="image">
+                    </div>
+                    <div class="d-flex justify-content-end form-group" id="submitBtn">
+                        <button type="submit" class="mt-5 btn-solid theme-primary">ajouter</button>
+                    </div>
+                </form>
+            </div>
+        </dialog>
     </div>
 
     <div class="main-content">
         <h1>FloraDesk</h1>
         <div class="dashboard">
-            <div class="card" style="width: 18rem;">
+            <div class="card nombre" style="width: 18rem;">
                 <div class="card-body">
                     <h4 class="card-title">Nombre de reference</h4>
                     <p class="card-text1" id="card-text1"></p>
                 </div>
             </div>
-            <div class="card card-translucent" style="width: 18rem;">
-                <div class="card-body">
+            <div class="card quantite" style="width: 18rem;">
+                <div class=" card-body">
                     <h4 class="card-title">Quantité globale</h4>
                     <p class="card-text2" id="card-text2"></p>
                 </div>
             </div>
-            <div class="card card-translucent" style="width: 18rem;">
-                <div class="card-body">
+            <div class="card valeur" style="width: 18rem;">
+                <div class=" card-body">
                     <h4 class="card-title">Valeur totale</h4>
                     <p class="card-text3" id="card-text3"></p>
                 </div>
             </div>
-            <div class="card card-translucent" style="width: 18rem;">
-                <div class="card-body">
+            <div class="card meteo">
+                <div class=" card-body">
                     <h4 class="card-title">Meteo</h4>
-                    <p class="card-text4"></p>
-                    <button class="btn-solid theme-primary" type="button" data-bs-toggle="drawer"
-                        data-bs-target="#drawerWithBothOptions" aria-controls="drawerWithBothOptions">See more
-                        Detail</button>
-
-                    <dialog class="drawer drawer-start" data-bs-scroll="true" id="drawerWithBothOptions"
-                        aria-labelledby="drawerWithBothOptionsLabel">
-                        <div class="drawer-header">
-                            <h5 class="drawer-title" id="drawerWithBothOptionsLabel">More details for Weather</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="drawer"
-                                aria-label="Close"></button>
-                        </div>
-                        <div class="drawer-body">
-                            <div class="main container">
-                                <div class="row">
-                                    <div class="col-xs-12">
-                                        <div
-                                            class="col-xs-12 col-sm-6 col-sm-offset-3 col-lg-4 col-lg-offset-4 weather-panel">
-                                            <div class="col-xs-6">
-                                                <h2>Lucerne<br><small>May 24, 2016</small></h2>
-                                                <p class="h3"><i class="mi mi-fw mi-lg mi-rain-heavy"></i> Rainy</p>
-                                            </div>
-                                            <div class="col-xs-6 text-center">
-                                                <div class="h1 temperature">
-                                                    <span>12°</span>
-                                                    <br>
-                                                    <small>8° / 13°</small>
-                                                </div>
-                                            </div>
-                                            <div class="col-xs-12">
-                                                <ul class="list-inline row forecast">
-                                                    <li class="col-xs-4 col-sm-2 text-center">
-                                                        <h3 class="h5">Wed</h3>
-                                                        <p><i class="mi mi-fw mi-2x mi-cloud-sun"></i><br>9°/18°</p>
-                                                    </li>
-                                                    <li class="col-xs-4 col-sm-2 text-center">
-                                                        <h3 class="h5">Thu</h3>
-                                                        <p><i class="mi mi-fw mi-2x mi-sun"></i><br>12°/23°</p>
-                                                    </li>
-                                                    <li class="col-xs-4 col-sm-2 text-center">
-                                                        <h3 class="h5">Fri</h3>
-                                                        <p><i class="mi mi-fw mi-2x mi-cloud-sun"></i><br>14°/24°</p>
-                                                    </li>
-                                                    <li class="col-xs-4 col-sm-2 text-center">
-                                                        <h3 class="h5">Sat</h3>
-                                                        <p><i class="mi mi-fw mi-2x mi-rain"></i><br>15°/23°</p>
-                                                    </li>
-                                                    <li class="col-xs-4 col-sm-2 text-center">
-                                                        <h3 class="h5">Sun</h3>
-                                                        <p><i class="mi mi-fw mi-2x mi-rain-heavy"></i><br>15°/22°</p>
-                                                    </li>
-                                                    <li class="col-xs-4 col-sm-2 text-center">
-                                                        <h3 class="h5">Mon</h3>
-                                                        <p><i class="mi mi-fw mi-2x mi-clouds"></i><br>12°/17°</p>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </dialog>
+                    <p class="card-text4" id="card-text4">this is a div for the weather</p>
                 </div>
             </div>
         </div>
