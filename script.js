@@ -1,3 +1,22 @@
+//VARIABLES
+const cardAffichage = document.getElementById("affichageCard");
+const referenceNumber = document.getElementById("card-text1")
+const pQuantiteGlobal = document.getElementById("card-text2")
+const pPrixGlobal = document.getElementById("card-text3")
+const filterBar = document.getElementById("filtering-plants")
+const searchBar = document.getElementById("editableLanguage")
+const sortBar = document.getElementById("sorting-bar")
+const formDiv = document.forms['form']
+const formBtn = document.getElementById('submitBtn')
+const sumbitModifiedPlant = document.getElementById('submit-modified-plant')
+const weatherButton = document.getElementById("submit-city")
+const weatherForm = document.forms["weather-form"]
+const locationDiv = document.getElementById("location")
+const dateDiv = document.getElementById("date")
+const temperatureDiv = document.getElementById("temperature")
+const adviceDiv = document.getElementById("condition")
+const weatherDiv = document.getElementById("weather-widget")
+
 // FETCHING DATA
 async function getPlants() {
     const response = await fetch('/plants.json')
@@ -6,6 +25,9 @@ async function getPlants() {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
         const data = await response.json()
+
+
+        
         const plants = data.plants
         displayPlants(plants)
         showStatistics(plants)
@@ -20,18 +42,49 @@ async function getPlants() {
         console.error('Error fetching plants:', error);
     }
 }
+
+function getCity() {
+    weatherButton.addEventListener('click', (e) => {
+        e.preventDefault()
+        let searchedForCity = weatherForm.city.value
+        locationDiv.innerText = weatherForm.city.value
+        async function getCoordinates() {
+            const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${searchedForCity}&count=1&language=en&format=json`)
+            const data = await response.json()
+            const result = await data.results
+            console.log(result);
+            
+            const longitude = result[0].longitude
+            const latitude = result[0].latitude
+            showWeatherTemperature(longitude, latitude)
+        }   
+
+        getCoordinates()
+    })
+}
+async function showWeatherTemperature(coordinateLongitude, coordinateLatitude){
+    const responseTemperature = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coordinateLongitude}&longitude=${coordinateLatitude}&current=temperature_2m`);
+    const dataTemperature = await responseTemperature.json()
+    const responseDate = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coordinateLongitude}&longitude=${coordinateLatitude}&daily=temperature_2m_max,temperature_2m_min&timezone=auto`)
+    const dateResponse = await responseDate.json()
+    console.log(dateResponse);
+    
+    weatherDiv.style.display = ''
+    const temperature = dataTemperature.current.temperature_2m
+    temperatureDiv.innerText = temperature
+}
+// async function showWeatherDate() {
+
+    
+// }
+getCity()
 getPlants()
 
-//VARIABLES
-const cardAffichage = document.getElementById("affichageCard");
-const referenceNumber = document.getElementById("card-text1")
-const pQuantiteGlobal = document.getElementById("card-text2")
-const pPrixGlobal = document.getElementById("card-text3")
-const filterBar = document.getElementById("filtering-plants")
-const searchBar = document.getElementById("editableLanguage")
-const sortBar = document.getElementById("sorting-bar")
-const formDiv = document.forms['form']
-const formBtn = document.getElementById('submitBtn')
+
+
+
+
+
 function displayPlants(arr) {
 
     arr.forEach((plant) => {
@@ -166,6 +219,7 @@ function sortPlants(arr) {
 function ajouterPlant(arr) {
     formBtn.addEventListener('click', (e) => {
         e.preventDefault()
+        const plantId = 'plt-121'
         const plantName = formDiv.plantName.value
         const plantSciName = formDiv.scientific.value
         const plantCategory = formDiv.category.value
@@ -175,34 +229,34 @@ function ajouterPlant(arr) {
         const plantPrice = parseInt(formDiv.price.value)
         const plantImage = formDiv.image.value
 
-        arr.push(addToPlantArray(plantName, plantSciName, plantCategory, plantExpo, plantWater, plantQuantite, plantPrice, plantImage))
+        arr.push(addToPlantArray(plantId, plantName, plantSciName, plantCategory, plantExpo, plantWater, plantQuantite, plantPrice, plantImage))
         displayPlants(arr)
     })
 }
-function addToPlantArray(name, scientificName, category, exposition, watering, quantity, price, image) {
+function addToPlantArray(id, name, scientificName, category, exposition, watering, quantity, price, image) {
     let plant = {
-        name, scientificName, category, exposition, watering, quantity, price, image
+        id, name, scientificName, category, exposition, watering, quantity, price, image
     }
-    if (validationForm(plant)) { return plant }
-
+    return plant
+    // if (validationForm(plant)) { return plant }
 }
 
-function validationForm(object) {
-    try {
-        validationWords(object.name)
-        validationWords(object.scientificName)
-        validationWords(object.category)
-        validationWords(object.exposition)
-        validationWords(object.watering)
-        validationNumbers(object.quantity)
-        validationNumbers(object.quantity)
-        validationURL(object.image)
-        return true
-    } catch (error) {
-        console.error(error);
-        return false
-    }
-}
+// function validationForm(object) {
+//     try {
+//         validationWords(object.name)
+//         validationWords(object.scientificName)
+//         validationWords(object.category)
+//         validationWords(object.exposition)
+//         validationWords(object.watering)
+//         validationNumbers(object.quantity)
+//         validationNumbers(object.quantity)
+//         validationURL(object.image)
+//         return true
+//     } catch (error) {
+//         console.error(error);
+//         return false
+//     }
+// }
 
 
 //REGEX VALIDATION
@@ -241,26 +295,46 @@ function supprimerPlant(arr) {
         })
     })
 }
+
 function modifyPlant(arr) {
     let buttonModify = document.querySelectorAll('.modify-btn')
     buttonModify.forEach((button) => {
         button.addEventListener('click', (e) => {
+            sumbitModifiedPlant.style.display = ''
+            formBtn.style.display = 'none'
             let getId = e.currentTarget.dataset.id
-            let getIndex = arr.findIndex(plant => plant.id === getId)
-            if (getIndex != -1) {
-                
-                formDiv.plantName.value = arr[getIndex].name
-                formDiv.scientific.value = arr[getIndex].scientificName
-                formDiv.category.value = arr[getIndex].category
-                formDiv.exposition.value = arr[getIndex].exposition
-                formDiv.watering.value = arr[getIndex].watering
-                formDiv.quantity.value = arr[getIndex].quantity
-                formDiv.price.value = arr[getIndex].price
-                formDiv.image.value = arr[getIndex].image
+            let originalPlant = arr.find(plant => plant.id === getId)
 
+            if (originalPlant) {
+                formDiv.plantId.value = originalPlant.id
+                formDiv.plantName.value = originalPlant.name
+                formDiv.scientific.value = originalPlant.scientificName
+                formDiv.category.value = originalPlant.category
+                formDiv.exposition.value = originalPlant.exposition
+                formDiv.watering.value = originalPlant.watering
+                formDiv.quantity.value = originalPlant.quantity
+                formDiv.price.value = originalPlant.price
+                formDiv.image.value = originalPlant.image
             }
+
+            sumbitModifiedPlant.addEventListener('click', (e) => {
+
+                e.preventDefault()
+                let originalPlant = arr.find(plant => plant.id === formDiv.plantId.value)
+                originalPlant.name = formDiv.plantName.value
+                originalPlant.scientificName = formDiv.scientific.value
+                originalPlant.category = formDiv.category.value
+                originalPlant.exposition = formDiv.exposition.value
+                originalPlant.watering = formDiv.watering.value
+                originalPlant.quantity = parseInt(formDiv.quantity.value)
+                originalPlant.price = parseInt(formDiv.price.value)
+                originalPlant.image = formDiv.image.value
+
+                cardAffichage.innerHTML = ''
+                displayPlants(arr)
+
+            })
         })
     })
-
-
 }
+
