@@ -50,25 +50,32 @@ function getCity() {
         let searchedForCity = weatherForm.city.value
 
         async function getCoordinates() {
-            const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${searchedForCity}&count=1&language=en&format=json`)
-            const data = await response.json()
-            const result = await data.results
-            
-            
-
-            locationDiv.innerText = `${weatherForm.city.value}, ${result[0].country}`
-
-            const longitude = result[0].longitude
-            const latitude = result[0].latitude
-            console.log(longitude);
-            
-            
+            try {
+                const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${searchedForCity}&count=1&language=en&format=json`)
+                const data = await response.json()
+                const result = await data.results
 
 
-            
-            showWeatherTemperature(latitude, longitude)
-            showWeatherPercipitation(latitude, longitude)
-            showWindSpeed(latitude, longitude)
+
+                locationDiv.innerText = `${weatherForm.city.value}, ${result[0].country}`
+
+                const longitude = result[0].longitude
+                const latitude = result[0].latitude
+
+
+
+                showWeatherTemperature(latitude, longitude)
+                showWeatherPercipitation(latitude, longitude)
+                showWindSpeed(latitude, longitude)
+            } catch (error) {
+
+
+                let noCity = document.createElement('h2')
+                noCity.style.cssText = 'color: red; font-weight: bold'
+                noCity.innerText = "Wrong City Name"
+                weatherDiv.innerHTML = ''
+                weatherDiv.appendChild(noCity)
+            }
         }
 
 
@@ -132,7 +139,7 @@ getPlants()
 
 
 function displayPlants(arr) {
-    if (arr.length != 0) {
+    try {
         arr.forEach((plant) => {
             let cardDiv = document.createElement('div')
             let cardBody = document.createElement('div')
@@ -190,12 +197,15 @@ function displayPlants(arr) {
             modifyBtn.setAttribute('data-bs-target', '#drawerExample')
             modifyBtn.setAttribute('aria-controls', 'drawerExample')
         })
-    }
-    else {
-        let noPlants = document.createElement("div")
-        noPlants.innerText = "no Plants to display"
-        cardAffichage.appendChild(noPlants)
-        return
+    } catch (error) {
+
+        let noCity = document.createElement('h2')
+        noCity.style.cssText = 'color: red; font-weight: bold;'
+        noCity.innerText = "No Plants With This Name"
+        cardAffichage.innerHTML = ''
+        cardAffichage.appendChild(noCity)
+
+
     }
 
 
@@ -212,13 +222,22 @@ function showStatistics(arr) {
     pPrixGlobal.innerText = `${prixGlobal} DH`
 }
 function searchPlant(arr) {
-    const searchedPlantsArray = []
-    searchBar.addEventListener('input', (e) => {
-        let searchedPlant = arr.find(plant => plant.name === e.target.value)
-        searchedPlantsArray.push(searchedPlant)
-        cardAffichage.innerHTML = ''
-        displayPlants(searchedPlantsArray)
-    })
+
+    try {
+        const searchedPlantsArray = []
+        searchBar.addEventListener('input', (e) => {
+            let searchedPlant = arr.find(plant => plant.name === e.target.value)
+            searchedPlantsArray.push(searchedPlant)
+            cardAffichage.innerHTML = ''
+            displayPlants(searchedPlantsArray)
+        })
+    } catch (error) {
+        let noCity = document.createElement('h2')
+        noCity.style.cssText = 'color: red; font-weight: bold'
+        noCity.innerText = "Wrong City Name"
+        weatherDiv.innerHTML = ''
+        weatherDiv.appendChild(noCity)
+    }
 }
 
 
