@@ -294,7 +294,7 @@ function sortPlants(arr) {
 function ajouterPlant(arr) {
     formBtn.addEventListener('click', (e) => {
         e.preventDefault()
-        const plantId = 'plt-121'
+        const plantId = Date.now()
         const plantName = formDiv.plantName.value
         const plantSciName = formDiv.scientific.value
         const plantCategory = formDiv.category.value
@@ -315,38 +315,40 @@ function addToPlantArray(id, name, scientificName, category, exposition, waterin
     let plant = {
         id, name, scientificName, category, exposition, watering, quantity, price, image
     }
-    return plant
-    // if (validationForm(plant)) { return plant }
+    // return plant
+    if (validationForm(plant)) { return plant }
 }
 
-// function validationForm(object) {
-//     try {
-//         validationWords(object.name)
-//         validationWords(object.scientificName)
-//         validationWords(object.category)
-//         validationWords(object.exposition)
-//         validationWords(object.watering)
-//         validationNumbers(object.quantity)
-//         validationNumbers(object.quantity)
-//         validationURL(object.image)
-//         return true
-//     } catch (error) {
-//         console.error(error);
-//         return false
-//     }
-// }
+function validationForm(object) {
+    try {
+        validationWords(object.name)
+        validationWords(object.scientificName)
+        validationWords(object.category)
+        validationWords(object.exposition)
+        validationWords(object.watering)
+        validationNumbers(object.quantity)
+        validationNumbers(object.quantity)
+        return true
+    } catch (error) {
+        console.error(error);
+        let errorInNewPlant = document.createElement('div')
+        errorInNewPlant.innerText = "Invalid Plant"
+        errorInNewPlant.style.cssText = "font-weight: bold; color: red; display: flex; align-items: start"
+        formDiv.appendChild(errorInNewPlant)
+    }
+}
 
 
 //REGEX VALIDATION
 function validationWords(input) {
-    let regex = /^[A-Za-z]+(?: [A-Za-z]+){0,2}$/
+    let regex = /^[A-Za-z]+$/
     if (!regex.test(input)) {
         throw new Error("NAME INVALID")
     }
     return regex.test(input)
 }
 function validationNumbers(input) {
-    let regex = /^(?:[1-9]\d{0,5}|1000000)$/
+    let regex = /^[0-9]+$/
     if (!regex.test(input)) {
         throw new Error("NUMBER INVALID")
     }
