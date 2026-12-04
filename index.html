@@ -60,17 +60,20 @@
         .main-content {
             padding-left: 280px;
         }
-        .card-text1{
+
+        .card-text1 {
             font-weight: bold;
             display: flex;
             justify-content: center;
         }
-        .card-text2{
+
+        .card-text2 {
             font-weight: bold;
             display: flex;
             justify-content: center;
         }
-        .card-text3{
+
+        .card-text3 {
             font-weight: bold;
             display: flex;
             justify-content: center;
@@ -225,6 +228,10 @@
             gap: 10px;
         }
 
+        .condition-advice {
+            display: flex;
+            flex-direction: column;
+        }
     </style>
 </head>
 
@@ -319,17 +326,20 @@
                             placeholder="City Name" name="city">
                         <button type="submit" class="submit-city" id="submit-city">Search</button>
                     </form>
-                    <div class="weather-widget" id="weather-widget">
+                    <div class="weather-widget" style="display: none;" id="weather-widget">
                         <div class="location" id="location"></div>
-                        <div class="date" id="date">Thursday, Dec 3</div>
+                        <div class="date" id="date"></div>
                         <div class="temperature-container" id="temperature-container">
                             <div class="temperature" id="temperature"></div>
                             <div class="unit">°C</div>
                         </div>
-                        <div class="condition" id="condition">
-                            <!-- <span style="font-size: 1.5rem;">🌤️</span> -->
-                            <span>Mainly clear</span>
+                        <div class="condition-advice">
+                            <div class="condition" id="condition"></div>
+                            <div class="wind-speed" id="wind-speed"></div>
+                            <div class="advice" id="advice"></div>
+
                         </div>
+
                     </div>
 
                 </div>
@@ -380,6 +390,7 @@
         integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
         crossorigin="anonymous"></script>
     <script type="module" src="script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </body>
 
 </html>
