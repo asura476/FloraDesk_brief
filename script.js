@@ -302,7 +302,10 @@ function ajouterPlant(arr) {
         const plantWater = formDiv.watering.value
         const plantQuantite = parseInt(formDiv.quantity.value)
         const plantPrice = parseInt(formDiv.price.value)
-        const plantImage = formDiv.image.value
+        let plantImage = formDiv.image.value
+        if(plantImage == ""){
+            plantImage = "assets/logo.jpg"
+        }
 
         arr.push(addToPlantArray(plantId, plantName, plantSciName, plantCategory, plantExpo, plantWater, plantQuantite, plantPrice, plantImage))
         displayPlants(arr)
