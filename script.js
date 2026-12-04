@@ -197,7 +197,7 @@ function displayPlants(arr) {
         })
     } catch (error) {
 
-        
+
         let noCity = document.createElement('h2')
         noCity.style.cssText = 'color: red; font-weight: bold;'
         noCity.innerText = "No Plants With This Name"
@@ -300,7 +300,7 @@ function ajouterPlant(arr) {
         const plantQuantite = parseInt(formDiv.quantity.value)
         const plantPrice = parseInt(formDiv.price.value)
         let plantImage = formDiv.image.value
-        if(plantImage == ""){
+        if (plantImage == "") {
             plantImage = "assets/logo.jpg"
         }
 
@@ -324,7 +324,7 @@ function validationForm(object) {
         validationWords(object.exposition)
         validationWords(object.watering)
         validationNumbers(object.quantity)
-        validationNumbers(object.quantity)
+        validationNumbers(object.price)
         return true
     } catch (error) {
 
