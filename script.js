@@ -136,8 +136,6 @@ getPlants()
 
 
 
-
-
 function displayPlants(arr) {
     try {
         arr.forEach((plant) => {
@@ -199,13 +197,12 @@ function displayPlants(arr) {
         })
     } catch (error) {
 
+        
         let noCity = document.createElement('h2')
         noCity.style.cssText = 'color: red; font-weight: bold;'
         noCity.innerText = "No Plants With This Name"
         cardAffichage.innerHTML = ''
         cardAffichage.appendChild(noCity)
-
-
     }
 
 
@@ -330,7 +327,7 @@ function validationForm(object) {
         validationNumbers(object.quantity)
         return true
     } catch (error) {
-        console.error(error);
+
         let errorInNewPlant = document.createElement('div')
         errorInNewPlant.innerText = "Invalid Plant"
         errorInNewPlant.style.cssText = "font-weight: bold; color: red; display: flex; align-items: start"
@@ -437,4 +434,3 @@ function modifyPlant(arr) {
         })
     })
 }
-
