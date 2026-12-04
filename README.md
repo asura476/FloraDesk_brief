@@ -36,14 +36,6 @@ weather.json — precipitation code → description (used for the condition text
 
 Problems
 
-Search only finds exact name match
-
 When I add or delete a plant the statistics (top cards) don't update until reload. I call showStatistics only on fetch.
 
 The form validation regex ^[A-Za-z]+$ rejects names with spaces or accents (like "Plante d'intérieur"), so some valid input is blocked.
-
-validationNumbers(object.quantity) is called twice instead of checking the price too.
-
-Everything is in one big file, I should split it later.
-
-Not responsive yet, it's desktop only.

@@ -21,54 +21,76 @@ const windSpeedDiv = document.getElementById("wind-speed")
 
 // FETCHING DATA
 async function getPlants() {
-    const response = await fetch('/plants.json')
+    const dataFromLS = localStorage.getItem("plants");
+    if (dataFromLS) {
+        const plants = JSON.parse(dataFromLS);
+        initUI(plants);
+        return plants;
+    }
+
     try {
+        const response = await fetch('/plants.json')
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
         const data = await response.json()
         const plants = data.plants
-
-        //FUNCTION CALLING
-        displayPlants(plants)
-        showStatistics(plants)
-        searchPlant(plants)
-        filterPlant(plants)
-        sortPlants(plants)
-        ajouterPlant(plants)
-
+        localStorage.setItem("plants", JSON.stringify(plants)); // seed
+        initUI(plants);
         return plants;
-
     } catch (error) {
         console.error('Error fetching plants:', error);
     }
 }
-
+//FUNCTION CALLING
+function initUI(plants) {
+    displayPlants(plants)
+    showStatistics(plants)
+    searchPlant(plants)
+    filterPlant(plants)
+    sortPlants(plants)
+    ajouterPlant(plants)
+}
+function savePlants(plants) {
+    localStorage.setItem("plants", JSON.stringify(plants));
+}
 function getCity() {
     weatherButton.addEventListener('click', (e) => {
         e.preventDefault()
         let searchedForCity = weatherForm.city.value
-
+        weatherDiv.style.display = '';
+        const loading = document.createElement('h3');
+        loading.id = 'weather-loading';
+        loading.textContent = 'Fetching data...';
+        loading.style.cssText = 'color: #555; font-weight: bold;';
+        weatherDiv.appendChild(loading);
+        // locationDiv.innerText = '';
+        // dateDiv.innerText = '';
+        // temperatureDiv.innerText = '';
+        // conditionDiv.innerText = '';
+        // adviceDiv.innerText = '';
+        // windSpeedDiv.innerText = '';
         async function getCoordinates() {
             try {
                 const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${searchedForCity}&count=1&language=en&format=json`)
                 const data = await response.json()
                 const result = await data.results
 
-
-
                 locationDiv.innerText = `${weatherForm.city.value}, ${result[0].country}`
 
                 const longitude = result[0].longitude
                 const latitude = result[0].latitude
 
+                await Promise.all([showWeatherTemperature(latitude, longitude),
+                showWeatherPercipitation(latitude, longitude),
+                showWindSpeed(latitude, longitude)]);
+                removeLoading();
+                function removeLoading() {
+                    const el = document.getElementById('weather-loading');
+                    if (el) el.remove();
+                }
 
-
-                showWeatherTemperature(latitude, longitude)
-                showWeatherPercipitation(latitude, longitude)
-                showWindSpeed(latitude, longitude)
             } catch (error) {
-
 
                 let noCity = document.createElement('h2')
                 noCity.style.cssText = 'color: red; font-weight: bold'
@@ -77,11 +99,11 @@ function getCity() {
                 weatherDiv.appendChild(noCity)
             }
         }
-
-
         getCoordinates()
     })
+
 }
+
 async function showWeatherTemperature(coordinateLatitude, coordinateLongitude) {
     const responseTemperature = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coordinateLatitude}&longitude=${coordinateLongitude}&current=temperature_2m`);
     const dataTemperature = await responseTemperature.json()
@@ -220,22 +242,31 @@ function showStatistics(arr) {
 }
 function searchPlant(arr) {
 
-    try {
-        const searchedPlantsArray = []
-        searchBar.addEventListener('input', (e) => {
-            let searchedPlant = arr.find(plant => plant.name === e.target.value)
-            searchedPlantsArray.push(searchedPlant)
+
+
+    searchBar.addEventListener('input', (e) => {
+        const valueFromInput = e.target.value.trim()
+        if (valueFromInput === '') {
+            cardAffichage.innerHTML = '';
+            displayPlants(arr);
+            return;
+        }
+        const searchedPlantsArray = arr.filter(plant =>
+            plant.name.toLowerCase().includes(valueFromInput) ||
+            plant.scientificName.toLowerCase().includes(valueFromInput)
+        );
+        cardAffichage.innerHTML = ''
+        displayPlants(searchedPlantsArray)
+        if (searchedPlantsArray.length === 0) {
+            let noPlants = document.createElement('h2')
+            noPlants.style.cssText = 'color: red; font-weight: bold'
+            noPlants.innerText = "No Plant with this name"
             cardAffichage.innerHTML = ''
-            displayPlants(searchedPlantsArray)
-        })
-    } catch (error) {
-        let noCity = document.createElement('h2')
-        noCity.style.cssText = 'color: red; font-weight: bold'
-        noCity.innerText = "Wrong City Name"
-        weatherDiv.innerHTML = ''
-        weatherDiv.appendChild(noCity)
-    }
+            cardAffichage.appendChild(noPlants)
+        }
+    })
 }
+
 
 
 function filterPlant(arr) {
@@ -281,8 +312,13 @@ function sortPlants(arr) {
             cardAffichage.innerHTML = ''
             displayPlants(plantSorted);
         }
-        if (e.target.value == "Quantité en stock") {
+        if (e.target.value == "Quantité en stock croissant") {
             let plantSorted = arr.sort((a, b) => a.quantity - b.quantity)
+            cardAffichage.innerHTML = ''
+            displayPlants(plantSorted);
+        }
+        if (e.target.value == "Quantité en stock décroissant") {
+            let plantSorted = arr.sort((a, b) => b.quantity - a.quantity)
             cardAffichage.innerHTML = ''
             displayPlants(plantSorted);
         }
@@ -305,6 +341,7 @@ function ajouterPlant(arr) {
         }
 
         arr.push(addToPlantArray(plantId, plantName, plantSciName, plantCategory, plantExpo, plantWater, plantQuantite, plantPrice, plantImage))
+        savePlants(arr);
         displayPlants(arr)
     })
 }
@@ -337,8 +374,9 @@ function validationForm(object) {
 
 
 //REGEX VALIDATION
+
 function validationWords(input) {
-    let regex = /^[A-Za-z]+$/
+    let regex = /^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/
     if (!regex.test(input)) {
         throw new Error("NAME INVALID")
     }
@@ -376,6 +414,7 @@ function supprimerPlant(arr) {
                 if (result.isConfirmed) {
                     if (getIndex != -1) {
                         arr.splice(getIndex, 1)
+                        savePlants(arr);
                         cardAffichage.innerHTML = ''
                         displayPlants(arr);
                     }
@@ -426,7 +465,7 @@ function modifyPlant(arr) {
                 originalPlant.quantity = parseInt(formDiv.quantity.value)
                 originalPlant.price = parseInt(formDiv.price.value)
                 originalPlant.image = formDiv.image.value
-
+                savePlants(arr);
                 cardAffichage.innerHTML = ''
                 displayPlants(arr)
 
