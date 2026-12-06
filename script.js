@@ -346,10 +346,8 @@ function ajouterPlant(arr) {
     })
 }
 function addToPlantArray(id, name, scientificName, category, exposition, watering, quantity, price, image) {
-    let plant = {
-        id, name, scientificName, category, exposition, watering, quantity, price, image
-    }
-    // return plant
+    let plant = { id, name, scientificName, category, exposition, watering, quantity, price, image }
+
     if (validationForm(plant)) { return plant }
 }
 
@@ -473,3 +471,17 @@ function modifyPlant(arr) {
         })
     })
 }
+//BURGER MENU
+const toggle = document.getElementById('menuToggle')
+const sidebar = document.querySelector('.sidebar')
+const overlay = document.getElementById('overlay')
+
+toggle.addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('active')
+});
+
+overlay.addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('active')
+})
