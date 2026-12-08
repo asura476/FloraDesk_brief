@@ -19,6 +19,7 @@ const weatherDiv = document.getElementById("weather-widget")
 const adviceDiv = document.getElementById("advice")
 const windSpeedDiv = document.getElementById("wind-speed")
 
+
 // FETCHING DATA
 async function getPlants() {
     const dataFromLS = localStorage.getItem("plants");
@@ -64,12 +65,6 @@ function getCity() {
         loading.textContent = 'Fetching data...';
         loading.style.cssText = 'color: #555; font-weight: bold;';
         weatherDiv.appendChild(loading);
-        // locationDiv.innerText = '';
-        // dateDiv.innerText = '';
-        // temperatureDiv.innerText = '';
-        // conditionDiv.innerText = '';
-        // adviceDiv.innerText = '';
-        // windSpeedDiv.innerText = '';
         async function getCoordinates() {
             try {
                 const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${searchedForCity}&count=1&language=en&format=json`)
@@ -120,31 +115,36 @@ async function showWeatherPercipitation(coordinateLatitude, coordinateLongitude)
 
 
 
-    const fetchConseilFromJSON = await fetch("/weather.json")
+    const fetchConseilFromJSON = await fetch("weather.json")
     const conseilFromJSON = await fetchConseilFromJSON.json()
 
+    const precipitation = dataOfPrecipitation.current.precipitation
 
-
-    if (dataOfPrecipitation.current.precipitation == 0, 1, 2, 3) {
+    if ([0, 1, 2, 3].includes(precipitation)) {
         adviceDiv.innerText = "Ideal for sowing, spraying, and harvesting"
     }
-    else if (dataOfPrecipitation.current.precipitation == 45, 48) {
+
+    else if ([45, 48].includes(precipitation)) {
         adviceDiv.innerText = "Skip spraying and harvesting"
     }
-    else if (dataOfPrecipitation.current.precipitation == 51, 53, 55, 56, 57) {
+
+    else if ([51, 53, 55, 56, 57].includes(precipitation)) {
         adviceDiv.innerText = "Skip irrigation, but protect seedlings from freezing drizzle."
     }
-    else if (dataOfPrecipitation.current.precipitation == 61, 63, 65, 66, 67) {
+
+    else if ([61, 63, 65, 66, 67].includes(precipitation)) {
         adviceDiv.innerText = "Manage drainage and delay planting or fertilizing"
     }
-    else if (dataOfPrecipitation.current.precipitation == 95, 96, 97, 99) {
+
+    else if ([95, 96, 97, 99].includes(precipitation)) {
         adviceDiv.innerText = "Stop all fieldwork and protect crops and livestock"
     }
+
     else {
         adviceDiv.innerText = "Work in the gaps and guard seedbeds from violent downpours."
     }
 
-    conditionDiv.innerText = `Precipitation: ${conseilFromJSON[dataOfPrecipitation.current.precipitation]}`
+    conditionDiv.innerText = `Precipitation: ${conseilFromJSON[precipitation]}`
 
 }
 async function showWindSpeed(coordinateLatitude, coordinateLongitude) {
@@ -176,7 +176,6 @@ function displayPlants(arr) {
             cardAffichage.appendChild(cardDiv)
             cardDiv.appendChild(cardBody)
             cardDiv.classList.add('card')
-            cardDiv.style.width = '18rem'
             cardBody.append(cardPrice, cardCategory, cardImg, cardH5, cardP, cardAvailability, cardDetails, buttonDiv)
             buttonDiv.append(deleteBtn, modifyBtn)
             deleteBtn.textContent = 'delete'
@@ -192,7 +191,7 @@ function displayPlants(arr) {
             if (plant.quantity <= 5) {
                 let lowQuantity = document.createElement('div')
                 lowQuantity.textContent = "low quantity"
-                lowQuantity.style.cssText = 'border: 1px solid red; background-color: red; display: flex; justify-content: end; color: black; border-radius: 5px'
+                lowQuantity.style.cssText = 'border: 1px solid red; background-color: #F08080; display: flex; justify-content: end; color: black; border-radius: 5px'
                 cardDiv.appendChild(lowQuantity)
             }
             cardDetails.textContent = `${plant.exposition} | ${plant.watering}`
@@ -216,6 +215,7 @@ function displayPlants(arr) {
             modifyBtn.setAttribute('data-bs-toggle', 'drawer')
             modifyBtn.setAttribute('data-bs-target', '#drawerExample')
             modifyBtn.setAttribute('aria-controls', 'drawerExample')
+            cardBody.style.cssText = 'background-color: #98FB98; border-radius: 10px'
         })
     } catch (error) {
 
@@ -232,7 +232,7 @@ function displayPlants(arr) {
     modifyPlant(arr)
 }
 function showStatistics(arr) {
-    referenceNumber.innerText = arr.length
+    referenceNumber.innerText = arr.reduce((acc, plant) => { return acc + (plant.quantity > 0) }, 0)
 
     const nombreGlobal = arr.reduce((acc, plant) => { return acc + plant.quantity }, 0)
     pQuantiteGlobal.innerText = nombreGlobal
@@ -246,7 +246,7 @@ function searchPlant(arr) {
 
     searchBar.addEventListener('input', (e) => {
         const valueFromInput = e.target.value.trim()
-        if (valueFromInput === '') {
+        if (valueFromInput == '') {
             cardAffichage.innerHTML = '';
             displayPlants(arr);
             return;
@@ -257,7 +257,7 @@ function searchPlant(arr) {
         );
         cardAffichage.innerHTML = ''
         displayPlants(searchedPlantsArray)
-        if (searchedPlantsArray.length === 0) {
+        if (searchedPlantsArray.length == 0) {
             let noPlants = document.createElement('h2')
             noPlants.style.cssText = 'color: red; font-weight: bold'
             noPlants.innerText = "No Plant with this name"
@@ -339,16 +339,21 @@ function ajouterPlant(arr) {
         if (plantImage == "") {
             plantImage = "assets/logo.jpg"
         }
+        let newPlant = addToPlantArray(plantId, plantName, plantSciName, plantCategory, plantExpo, plantWater, plantQuantite, plantPrice, plantImage)
+        if(!newPlant) return
+        arr.push(newPlant)
 
-        arr.push(addToPlantArray(plantId, plantName, plantSciName, plantCategory, plantExpo, plantWater, plantQuantite, plantPrice, plantImage))
         savePlants(arr);
+        cardAffichage.innerHTML = ''
         displayPlants(arr)
     })
 }
+
 function addToPlantArray(id, name, scientificName, category, exposition, watering, quantity, price, image) {
     let plant = { id, name, scientificName, category, exposition, watering, quantity, price, image }
 
-    if (validationForm(plant)) { return plant }
+    if (!validationForm(plant)) { return null }
+    return plant
 }
 
 function validationForm(object) {
@@ -367,6 +372,7 @@ function validationForm(object) {
         errorInNewPlant.innerText = "Invalid Plant"
         errorInNewPlant.style.cssText = "font-weight: bold; color: red; display: flex; align-items: start"
         formDiv.appendChild(errorInNewPlant)
+        return false
     }
 }
 
@@ -387,6 +393,7 @@ function validationNumbers(input) {
     }
     return regex.test(input)
 }
+
 function validationURL(input) {
     let regex = /^https?:\/\/(?:www\.)?[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+[^\s]*$/
     if (!regex.test(input)) {
@@ -394,12 +401,13 @@ function validationURL(input) {
     }
     return regex.test(input)
 }
+
 function supprimerPlant(arr) {
     let buttonDelete = document.querySelectorAll('.delete-btn')
     buttonDelete.forEach((button) => {
         button.addEventListener('click', (e) => {
             let getId = e.currentTarget.dataset.id
-            let getIndex = arr.findIndex(plant => plant.id === getId)
+            let getIndex = arr.findIndex(plant => plant.id == getId)
             Swal.fire({
                 title: "Are you sure?",
                 text: "You won't be able to revert this!",
@@ -437,7 +445,7 @@ function modifyPlant(arr) {
             formBtn.style.display = 'none'
             let getId = e.currentTarget.dataset.id
 
-            let originalPlant = arr.find(plant => plant.id === getId)
+            let originalPlant = arr.find(plant => plant.id == getId)
 
             if (originalPlant) {
                 formDiv.plantId.value = originalPlant.id
@@ -454,7 +462,7 @@ function modifyPlant(arr) {
             sumbitModifiedPlant.addEventListener('click', (e) => {
 
                 e.preventDefault()
-                let originalPlant = arr.find(plant => plant.id === formDiv.plantId.value)
+                let originalPlant = arr.find(plant => plant.id == formDiv.plantId.value)
                 originalPlant.name = formDiv.plantName.value
                 originalPlant.scientificName = formDiv.scientific.value
                 originalPlant.category = formDiv.category.value
@@ -466,11 +474,15 @@ function modifyPlant(arr) {
                 savePlants(arr);
                 cardAffichage.innerHTML = ''
                 displayPlants(arr)
+                formBtn.style.display = '';
+                sumbitModifiedPlant.style.display = 'none';
 
             })
         })
     })
 }
+
+
 //BURGER MENU
 const toggle = document.getElementById('menuToggle')
 const sidebar = document.querySelector('.sidebar')
